@@ -142,11 +142,15 @@ def test_brevo_sender_payload() -> None:
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
-        seen.update(json.loads(request.content), key=request.headers["api-key"])
+        seen.update(
+            json.loads(request.content), key=request.headers["api-key"], last=json.loads(request.content)
+        )
         return httpx.Response(201, json={"messageId": "<abc@brevo>"})
 
     mid = BrevoSender(httpx.MockTransport(handler)).send("a@example.com", "S", "<p>h</p>", "t", {"X": "1"})
     assert mid == "<abc@brevo>" and seen["to"] == [{"email": "a@example.com"}] and seen["textContent"] == "t"
+    BrevoSender(httpx.MockTransport(handler)).send("a@example.com", "S", "<p>h</p>", "t", {})
+    assert "headers" not in seen["last"]  # Brevo rejects an empty headers object
     bad = BrevoSender(httpx.MockTransport(lambda r: httpx.Response(400, json={"code": "invalid"})))
     with pytest.raises(SendError) as e:
         bad.send("x", "S", "h", "t", {})

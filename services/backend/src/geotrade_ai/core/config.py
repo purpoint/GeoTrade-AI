@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import ValidationInfo, field_validator
+from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # services/backend/src/geotrade_ai/core/config.py -> repo root
@@ -40,7 +40,7 @@ class Settings(BaseSettings):
 
     # auth (Phase 2)
     jwt_secret: str = "dev-only-change-me-jwt-secret-32-bytes!!"
-    refresh_token_pepper: str = "dev-only-change-me-pepper"
+    refresh_token_pepper: str = "dev-only-change-me-refresh-pepper-32-bytes!!"
     access_ttl_minutes: int = 15
     refresh_ttl_days: int = 30
     cookie_secure: bool = False  # true behind HTTPS (Render / Railway)
@@ -82,6 +82,16 @@ class Settings(BaseSettings):
         if len(v) < 32:
             raise ValueError(f"{(info.field_name or '').upper()} must be at least 32 characters")
         return v
+
+    @model_validator(mode="after")
+    def _no_dev_secrets_in_production(self) -> "Settings":
+        # the defaults are public in the repository: anyone could forge a login with them
+        secrets = (self.jwt_secret, self.refresh_token_pepper, self.unsubscribe_token_secret)
+        if self.cookie_secure and any(s.startswith("dev-only-") for s in secrets):
+            raise ValueError(
+                "set JWT_SECRET, REFRESH_TOKEN_PEPPER and UNSUBSCRIBE_TOKEN_SECRET when COOKIE_SECURE=true"
+            )
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

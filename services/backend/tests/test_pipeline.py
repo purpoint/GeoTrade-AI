@@ -14,7 +14,10 @@ from geotrade_ai.worker.http import Fetcher
 from geotrade_ai.worker.ingest import poll_source
 
 FIXTURES = Path(__file__).resolve().parents[3] / "data" / "fixtures" / "feeds"
-NOW = datetime(2026, 10, 24, 17, 0, tzinfo=UTC)
+# articles are stamped with the real time so tests that read "the last 24 hours" never go stale;
+# FEED_NOW is when the recorded feeds in data/fixtures/feeds were captured (their age filter needs it)
+NOW = datetime.now(UTC).replace(microsecond=0)
+FEED_NOW = datetime(2026, 10, 24, 17, 0, tzinfo=UTC)
 
 
 def fetcher_for(body: bytes) -> Fetcher:
@@ -56,7 +59,10 @@ def test_fixtures_flow_through_dedupe_and_link(session: Session) -> None:
     seed_reference(session)
     for sid in ("et", "mint", "business_standard"):
         poll_source(
-            session, session.get_one(Source, sid), fetcher_for((FIXTURES / f"{sid}.xml").read_bytes()), NOW
+            session,
+            session.get_one(Source, sid),
+            fetcher_for((FIXTURES / f"{sid}.xml").read_bytes()),
+            FEED_NOW,
         )
     drain(session, datetime.now(UTC) + timedelta(seconds=1))  # fetched rows are due at the DB's now()
     statuses = dict(session.execute(select(Article.status, func.count()).group_by(Article.status)).all())

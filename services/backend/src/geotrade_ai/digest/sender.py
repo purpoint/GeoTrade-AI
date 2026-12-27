@@ -83,9 +83,10 @@ class BrevoSender:
             "subject": subject,
             "htmlContent": html,
             "textContent": text,
-            "headers": headers,
             "tags": ["daily-pulse"],
         }
+        if headers:  # Brevo rejects an empty headers object ("headers is blank")
+            body["headers"] = headers
         try:
             r = self._client.post(
                 self.URL, json=body, headers={"api-key": s.brevo_api_key, "accept": "application/json"}

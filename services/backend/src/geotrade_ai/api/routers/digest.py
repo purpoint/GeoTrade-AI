@@ -16,7 +16,7 @@ from geotrade_ai.api.deps import CurrentUser, DbSession, OptionalUser, require_o
 from geotrade_ai.core.config import get_settings
 from geotrade_ai.core.errors import ApiError, not_found
 from geotrade_ai.digest import jobs, render, tokens
-from geotrade_ai.digest.sender import get_sender
+from geotrade_ai.digest.sender import SendError, get_sender
 from geotrade_ai.market_calendar import session_date
 from geotrade_ai.models import DigestDelivery, DigestRun, EmailPreferences, EmailSuppression, User
 from geotrade_ai.repos import users as users_repo
@@ -380,7 +380,10 @@ def test_send(db: DbSession, body: TestSend, operator: OptionalUser) -> TestSend
         raise ApiError(422, "recipient_required", "give 'to' when using the operator token")
     user = _subject_user(db, body.user_email)
     sender = get_sender()
-    mid = jobs.test_send(db, user, to, sender)
+    try:
+        mid = jobs.test_send(db, user, to, sender)
+    except SendError as exc:
+        raise ApiError(502, "send_failed", str(exc)) from exc
     db.commit()
     if mid is None:
         raise ApiError(422, "nothing_to_send", f"{user.email} holds no NIFTY 50 stock, so there is no digest")
