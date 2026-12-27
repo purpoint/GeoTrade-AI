@@ -33,7 +33,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
 
   return (
     <div className="mx-auto max-w-sm space-y-4">
-      <h1 className="text-xl font-semibold">{mode === "login" ? "Sign in" : "Create your account"}</h1>
+      <h1 className="text-2xl">{mode === "login" ? "Sign in" : "Create your account"}</h1>
       <form
         className="card space-y-3 p-4"
         onSubmit={(e) => {
@@ -81,7 +81,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
             {error}
           </p>
         ) : null}
-        <button disabled={busy || (mode === "signup" && !accepted)} className="w-full rounded bg-accent py-1.5 text-sm text-on-accent disabled:opacity-50">
+        <button disabled={busy || (mode === "signup" && !accepted)} className="w-full rounded bg-umber py-1.5 text-sm text-white disabled:opacity-50">
           {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
         </button>
       </form>

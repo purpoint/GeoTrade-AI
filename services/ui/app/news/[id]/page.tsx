@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use } from "react";
 import { EventChip } from "@/components/EventChip";
+import { Panel } from "@/components/Panel";
 import { SentimentBadge } from "@/components/SentimentBadge";
 import { TickerChip } from "@/components/TickerChip";
 import { ErrorState, SkeletonList } from "@/components/states";
@@ -28,7 +29,7 @@ export default function ArticlePage({ params }: { params: Promise<{ id: string }
         / story
       </nav>
       <header>
-        <h1 className="text-xl font-semibold leading-snug">{a.title}</h1>
+        <h1 className="text-3xl leading-tight">{a.title}</h1>
         <p className="mt-1 text-sm text-muted">
           {a.source.name} · {fmtIst(a.published_at)}
           {a.time_estimated ? " (time estimated)" : ""}
@@ -48,8 +49,7 @@ export default function ArticlePage({ params }: { params: Promise<{ id: string }
           Read the original at {a.source.name} ↗
         </a>
       ) : null}
-      <section className="card space-y-2 p-4 text-sm">
-        <h2 className="font-semibold">How we scored this</h2>
+      <Panel id="article-scoring" title="How we scored this" bodyClassName="space-y-2 p-4 text-sm">
         <p>{a.explanation}</p>
         {a.sentiment ? (
           <p className="num text-xs text-muted">
@@ -71,16 +71,15 @@ export default function ArticlePage({ params }: { params: Promise<{ id: string }
         ) : null}
         <ol className="flex flex-wrap gap-2 text-xs text-muted" aria-label="Pipeline stages">
           {STAGES.filter((s) => a.stage_timestamps[s]).map((s) => (
-            <li key={s} className="rounded bg-raised px-1.5 py-0.5">
+            <li key={s} className="border border-line px-1.5 py-0.5">
               {s} {new Date(a.stage_timestamps[s] as string).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })}
             </li>
           ))}
         </ol>
-      </section>
+      </Panel>
       {others.length ? (
-        <section>
-          <h2 className="mb-2 text-sm font-semibold">Same story elsewhere ({others.length})</h2>
-          <ul className="card divide-y divide-line text-sm">
+        <Panel id="article-cluster" title={`Same story elsewhere (${others.length})`} bodyClassName="">
+          <ul className="divide-y divide-line text-sm">
             {others.map((o) => (
               <li key={o.id} className="p-3">
                 <a href={o.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
@@ -92,7 +91,7 @@ export default function ArticlePage({ params }: { params: Promise<{ id: string }
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       ) : null}
     </article>
   );

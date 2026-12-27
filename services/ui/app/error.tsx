@@ -12,7 +12,7 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
     <div className="card mx-auto max-w-md space-y-2 p-6 text-center" role="alert">
       <p className="font-medium">Something went wrong on this page</p>
       <p className="text-sm text-muted">{error.digest ? `Reference ${error.digest}. ` : ""}Your data is safe; try again.</p>
-      <button onClick={reset} className="rounded bg-accent px-3 py-1.5 text-sm text-on-accent">
+      <button onClick={reset} className="rounded bg-umber px-3 py-1.5 text-sm text-white">
         Try again
       </button>
     </div>

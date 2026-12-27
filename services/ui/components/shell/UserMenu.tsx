@@ -16,18 +16,18 @@ export function UserMenu() {
   }, []);
   if (!me)
     return (
-      <Link href="/login" className="rounded-md bg-accent px-2.5 py-1 text-xs text-on-accent">
+      <Link href="/login" className="rounded-md bg-umber px-2.5 py-1 text-xs text-white">
         Sign in
       </Link>
     );
   const initial = (me.display_name || me.email).slice(0, 1).toUpperCase();
   return (
     <div className="relative" ref={box}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label="Account menu" className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-medium text-on-accent">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label="Account menu" className="flex h-7 w-7 items-center justify-center rounded-full bg-umber text-xs font-medium text-white">
         {initial}
       </button>
       {open ? (
-        <div role="menu" className="card absolute right-0 top-9 z-40 w-48 py-1 text-sm shadow-lg">
+        <div role="menu" className="card absolute right-0 top-9 z-40 w-52 py-1 text-sm shadow-xl">
           <p className="truncate px-3 py-1 text-xs text-muted">{me.is_demo ? "Demo account" : me.email}</p>
           {[
             ["/portfolio", "Portfolio"],

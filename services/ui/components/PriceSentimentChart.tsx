@@ -6,12 +6,27 @@ import { fmtIndex, fmtIst, fmtPrice } from "@/lib/format";
 
 type Props = { candles: Candle[]; sentiment: SeriesPoint[]; events: EventMarker[]; height?: number };
 
+/** Chart height from the viewport: 55% of the window height, between 320 and 720 px. */
+function useFitHeight(fixed?: number): number {
+  const fit = () => Math.round(Math.min(720, Math.max(320, window.innerHeight * 0.55)));
+  const [h, setH] = useState(fixed ?? 420);
+  useEffect(() => {
+    if (fixed) return;
+    const update = () => setH(fit());
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [fixed]);
+  return fixed ?? h;
+}
+
 const css = (name: string) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim().split(" ").join(",")})`;
 const secs = (iso: string) => Math.floor(new Date(iso).getTime() / 1000);
 
 /** Price candles on top, sentiment histogram on a second pane sharing the time scale (so the
  *  crosshair is synced), event markers on the candles, and an accessible table view. */
-export function PriceSentimentChart({ candles, sentiment, events, height = 420 }: Props) {
+export function PriceSentimentChart({ candles, sentiment, events, height: fixed }: Props) {
+  const height = useFitHeight(fixed);
   const box = useRef<HTMLDivElement>(null);
   const [asTable, setAsTable] = useState(false);
   const [theme, setTheme] = useState<string | undefined>();
@@ -76,7 +91,7 @@ export function PriceSentimentChart({ candles, sentiment, events, height = 420 }
   return (
     <div>
       <div className="mb-2 flex justify-end">
-        <button onClick={() => setAsTable((v) => !v)} className="rounded border border-line px-2 py-1 text-xs hover:bg-raised" aria-pressed={asTable}>
+        <button onClick={() => setAsTable((v) => !v)} className="border border-line px-2 py-1 text-xs text-muted hover:text-fg" aria-pressed={asTable}>
           {asTable ? "View as chart" : "View as table"}
         </button>
       </div>

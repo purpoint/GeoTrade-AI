@@ -10,12 +10,12 @@ export function Gauge({ value, label }: { value: number; label: string }) {
   const color = t === "positive" ? "rgb(var(--pos))" : t === "negative" ? "rgb(var(--neg))" : "rgb(var(--neu))";
   return (
     <figure className="flex flex-col items-center" role="img" aria-label={`${label}: ${fmtIndex(value)} on a scale of -100 to 100`}>
-      <svg viewBox="0 0 120 68" className="w-40">
-        <path d="M12 60 A48 48 0 0 1 108 60" fill="none" stroke="rgb(var(--line))" strokeWidth="10" strokeLinecap="round" />
-        <path d={`M12 60 A48 48 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`} fill="none" stroke={color} strokeWidth="10" strokeLinecap="round" />
+      <svg viewBox="0 0 120 68" className="w-48">
+        <path d="M12 60 A48 48 0 0 1 108 60" fill="none" stroke="rgb(var(--line))" strokeWidth="10" strokeLinecap="butt" />
+        <path d={`M12 60 A48 48 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`} fill="none" stroke={color} strokeWidth="10" strokeLinecap="butt" />
       </svg>
       <figcaption className="-mt-6 text-center">
-        <span className="num block text-2xl font-semibold" style={{ color }}>
+        <span className="num block text-3xl font-semibold" style={{ color }}>
           {fmtIndex(value)}
         </span>
         <span className="text-xs text-muted">{label}</span>

@@ -37,7 +37,7 @@ test("3: a negative regulatory headline on a held stock alerts the holder live",
   await loadSample(page); // holds ADANIENT
   await page.goto("/attention");
   await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
-  await expect(page.getByText("Live")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /^Live/ })).toBeVisible(); // the stream indicator, not headlines saying "live"
   const headers = { "X-CSRF-Token": session!.csrf };
   await ops.post("/api/v1/admin/demo/reset", { headers });
   const injected = await ops.post("/api/v1/admin/demo/inject", {

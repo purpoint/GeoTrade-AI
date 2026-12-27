@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { Panel } from "@/components/Panel";
 import Link from "next/link";
 import { useState } from "react";
 import { NewsCard } from "@/components/NewsCard";
@@ -23,7 +24,7 @@ const LABEL: Record<(typeof COMPONENTS)[number], string> = {
 function Bar({ value, max = 1 }: { value: number; max?: number }) {
   return (
     <div className="h-1.5 w-full rounded bg-raised" aria-hidden>
-      <div className="h-1.5 rounded bg-accent" style={{ width: `${Math.min((value / max) * 100, 100)}%` }} />
+      <div className="h-1.5 rounded bg-umber" style={{ width: `${Math.min((value / max) * 100, 100)}%` }} />
     </div>
   );
 }
@@ -59,7 +60,7 @@ function WeightsDialog({ weights, onClose }: { weights: Record<string, number>; 
           <button type="button" onClick={onClose} className="rounded border border-line px-3 py-1 text-sm">
             Cancel
           </button>
-          <button className="rounded bg-accent px-3 py-1 text-sm text-on-accent">Save</button>
+          <button className="rounded bg-umber px-3 py-1 text-sm text-white">Save</button>
         </div>
       </form>
     </div>
@@ -82,7 +83,7 @@ function Group({ g, open, toggle, select }: { g: AttentionGroup; open: boolean; 
       <div className="mt-1 flex flex-wrap gap-1 text-xs">
         {!g.held ? <span className="rounded bg-raised px-1.5 text-muted">watchlist</span> : null}
         {g.reasons.map((r) => (
-          <span key={r} className="rounded bg-accent/10 px-1.5 text-accent">
+          <span key={r} className="rounded bg-umber/25 px-1.5 text-accent">
             {r}
           </span>
         ))}
@@ -113,14 +114,14 @@ function Attention() {
   if (!data) return <SkeletonList rows={5} />;
   const focus = data.groups.find((g) => g.ticker === selected) ?? data.groups[0];
   const seg = (value: string, current: string, set: (v: string) => void, label: string) => (
-    <button key={value} onClick={() => set(value)} aria-pressed={current === value} className={`rounded px-2 py-1 text-xs ${current === value ? "bg-accent text-on-accent" : "border border-line hover:bg-raised"}`}>
+    <button key={value} onClick={() => set(value)} aria-pressed={current === value} className={`rounded px-2 py-1 text-xs ${current === value ? "bg-umber text-white" : "border border-line hover:bg-raised"}`}>
       {label}
     </button>
   );
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">Needs attention</h1>
+        <h1 className="text-2xl">Needs attention</h1>
         <div className="flex flex-wrap items-center gap-1" aria-busy={isFetching}>
           {seg("holdings", scope, setScope, "Holdings")}
           {seg("watchlist", scope, setScope, "Watchlist")}
@@ -152,8 +153,7 @@ function Attention() {
         </div>
         <aside className="space-y-4">
           {focus ? (
-            <section className="card space-y-2 p-4 text-sm">
-              <h2 className="font-semibold">Why {focus.ticker}?</h2>
+            <Panel id="attention-why" title={`Why ${focus.ticker}?`} bodyClassName="space-y-2 p-4 text-sm">
               {COMPONENTS.map((k) => (
                 <div key={k}>
                   <div className="flex justify-between text-xs">
@@ -168,10 +168,9 @@ function Attention() {
               <p className="num text-xs text-muted">
                 Sentiment {fmtIndex(focus.sentiment)} (24h {fmtIndex(focus.delta_24h)}) · {(focus.weight * 100).toFixed(1)}% of portfolio
               </p>
-            </section>
+            </Panel>
           ) : null}
-          <section className="card space-y-2 p-4 text-sm">
-            <h2 className="font-semibold">Related stocks to watch</h2>
+          <Panel id="attention-related-stocks-to-watch" title="Related stocks to watch" bodyClassName="space-y-2 p-4 text-sm">
             {related.data?.items.length ? (
               <ul className="space-y-2">
                 {related.data.items.map((r) => (
@@ -192,7 +191,7 @@ function Attention() {
               <p className="text-xs text-muted">None right now: related stocks need rising sentiment and at least two stories in three days.</p>
             )}
             <p className="text-xs text-muted">{related.data?.disclaimer}</p>
-          </section>
+          </Panel>
         </aside>
       </div>
       {dialog ? <WeightsDialog weights={data.weights} onClose={() => setDialog(false)} /> : null}

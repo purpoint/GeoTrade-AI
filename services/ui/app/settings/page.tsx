@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { Panel, Tabs } from "@/components/Panel";
 import { useEffect, useState } from "react";
 import { EmailSettings } from "@/components/digest/EmailSettings";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -40,7 +41,7 @@ function Profile({ me }: { me: Me }) {
           Display name
           <input value={name} onChange={(e) => setName(e.target.value)} className={input} maxLength={80} />
         </label>
-        <button className="rounded bg-accent px-3 py-1 text-sm text-on-accent">Save</button>
+        <button className="rounded bg-umber px-3 py-1 text-sm text-white">Save</button>
       </form>
       {!me.is_demo ? (
         <form
@@ -104,7 +105,7 @@ function Preferences({ me }: { me: Me }) {
         </div>
       ) : null}
       <p className="text-xs text-muted">Attention weights are set from the Needs Attention page.</p>
-      <button className="rounded bg-accent px-3 py-1 text-on-accent">Save</button>
+      <button className="rounded bg-umber px-3 py-1 text-white">Save</button>
       <Saved msg={msg} />
     </form>
   );
@@ -116,16 +117,14 @@ function Data({ me }: { me: Me }) {
   const [error, setError] = useState<string | null>(null);
   return (
     <div className="space-y-4 text-sm">
-      <section className="card space-y-2 p-4">
-        <h2 className="font-semibold">Export</h2>
+      <Panel id="settings-export" title="Export" bodyClassName="space-y-2 p-4">
         <p className="text-muted">Download everything stored about you: profile, preferences, holdings, watchlist, alert rules, alerts, email preferences and digest history.</p>
         <a href={buildUrl("/me/export")} className="inline-block rounded border border-line px-3 py-1 hover:bg-raised" download>
           Download CSV
         </a>
-      </section>
+      </Panel>
       {!me.is_demo ? (
-        <section className="card space-y-2 border-neg/40 p-4">
-          <h2 className="font-semibold text-neg">Delete my data</h2>
+        <Panel id="settings-delete-my-data" title="Delete my data" className="border-neg/40" bodyClassName="space-y-2 p-4">
           <p className="text-muted">This permanently deletes your account and every holding, alert and setting. It cannot be undone.</p>
           <label className="block text-xs text-muted">
             Type DELETE to confirm
@@ -146,7 +145,7 @@ function Data({ me }: { me: Me }) {
             Delete everything
           </button>
           {error ? <p className="text-neg">{error}</p> : null}
-        </section>
+        </Panel>
       ) : null}
     </div>
   );
@@ -163,14 +162,8 @@ export default function SettingsPage() {
   return (
     <RequireAuth>
       <div className="mx-auto max-w-2xl space-y-4">
-        <h1 className="text-xl font-semibold">Settings</h1>
-        <div role="tablist" className="flex gap-1 border-b border-line">
-          {TABS.map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`px-3 py-1.5 text-sm ${tab === t ? "border-b-2 border-accent text-fg" : "text-muted"}`}>
-              {t}
-            </button>
-          ))}
-        </div>
+        <h1 className="text-2xl">Settings</h1>
+        <Tabs label="Settings sections" value={tab} options={TABS} onChange={setTab} />
         {me ? tab === "Profile" ? <Profile me={me} /> : tab === "Preferences" ? <Preferences me={me} /> : tab === "Email" ? <EmailSettings /> : <Data me={me} /> : null}
       </div>
     </RequireAuth>

@@ -31,7 +31,7 @@ export default function DigestPage() {
       <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
         <section className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h1 className="text-xl font-semibold">Daily Pulse</h1>
+            <h1 className="text-2xl">Daily Pulse</h1>
             <Link href="/settings?tab=email" className="text-sm text-accent hover:underline">
               Email settings
             </Link>

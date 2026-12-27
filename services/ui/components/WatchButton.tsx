@@ -18,7 +18,7 @@ export function WatchButton({ ticker }: { ticker: string }) {
         await qc.invalidateQueries({ queryKey: ["watchlist"] });
       }}
       aria-pressed={watching}
-      className={`rounded border px-2 py-1 text-xs ${watching ? "border-accent bg-accent/10 text-accent" : "border-line hover:bg-raised"}`}
+      className={`rounded border px-2 py-1 text-xs ${watching ? "border-accent bg-umber/25 text-accent" : "border-line hover:bg-raised"}`}
     >
       {watching ? "★ Watching" : "☆ Watch"}
     </button>

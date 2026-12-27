@@ -12,10 +12,10 @@ const STYLE: Record<LiveStatus, string> = {
 export function FreshnessPill({ status, lastArticleAt }: { status: LiveStatus; lastArticleAt?: string | null }) {
   const label = { live: "Live", connecting: "Connecting", polling: "Polling", offline: "Offline" }[status];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs ${STYLE[status]}`} role="status">
-      <span className={`h-1.5 w-1.5 rounded-full bg-current ${status === "live" ? "animate-pulse" : ""}`} aria-hidden />
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs ${STYLE[status]}`} role="status">
+      <span className={`h-1.5 w-1.5 bg-current ${status === "live" ? "animate-pulse" : ""}`} aria-hidden />
       {label}
-      {lastArticleAt ? <span className="text-muted">· news {timeAgo(lastArticleAt)}</span> : null}
+      {lastArticleAt ? <span className="hidden text-muted sm:inline">· news {timeAgo(lastArticleAt)}</span> : null}
     </span>
   );
 }

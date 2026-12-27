@@ -6,6 +6,7 @@ import { useState } from "react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/states";
 import { post, type AlertOut, type Me, type RuleOut } from "@/lib/api/client";
+import { Tabs } from "@/components/Panel";
 import { PlainRules } from "@/components/PlainRules";
 import { useAlertRules, useAlerts } from "@/lib/api/hooks";
 import { useMe } from "@/lib/auth/session";
@@ -40,7 +41,7 @@ function Inbox() {
         <article key={a.id} className={`card p-3 text-sm ${a.read_at ? "opacity-70" : "border-accent/50"}`} onClick={() => void read(a)}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-medium">
-              {!a.read_at ? <span className="mr-1 inline-block h-2 w-2 rounded-full bg-accent" aria-label="unread" /> : null}
+              {!a.read_at ? <span className="mr-1 inline-block h-2 w-2 rounded-full bg-umber" role="img" aria-label="unread" /> : null}
               {a.title}
             </h3>
             <time className="text-xs text-muted">{fmtIst(a.created_at)}</time>
@@ -142,14 +143,8 @@ function Alerts() {
   const { data: me } = useMe();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-xl font-semibold">Alerts</h1>
-      <div role="tablist" className="flex gap-1 border-b border-line">
-        {(["inbox", "rules"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`px-3 py-1.5 text-sm capitalize ${tab === t ? "border-b-2 border-accent" : "text-muted"}`}>
-            {t}
-          </button>
-        ))}
-      </div>
+      <h1 className="text-2xl">Alerts</h1>
+      <Tabs label="Alerts sections" value={tab} options={[{ value: "inbox", label: "Inbox" }, { value: "rules", label: "Rules" }] as const} onChange={setTab} />
       {tab === "inbox" ? (
         <Inbox />
       ) : (

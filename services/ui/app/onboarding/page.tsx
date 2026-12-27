@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { Panel } from "@/components/Panel";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -38,7 +39,7 @@ function Dropzone({ onPreview }: { onPreview: (p: ImportPreview) => void }) {
         onDragOver={(e) => (e.preventDefault(), setDrag(true))}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => (e.preventDefault(), setDrag(false), void send(e.dataTransfer.files[0]))}
-        className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed p-8 text-center text-sm ${drag ? "border-accent bg-accent/5" : "border-line"}`}
+        className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed p-8 text-center text-sm ${drag ? "border-accent bg-umber/15" : "border-line"}`}
       >
         <span className="font-medium">{busy ? "Reading your file…" : "Drop a CSV or XLSX here, or click to choose"}</span>
         <span className="text-xs text-muted">Zerodha (Kite or Console), Groww, or any file with symbol, quantity and average price. Max 1 MB.</span>
@@ -120,10 +121,10 @@ function Wizard() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-xl font-semibold">Set up your portfolio</h1>
+      <h1 className="text-2xl">Set up your portfolio</h1>
       <ol className="flex gap-2 text-xs" aria-label="Steps">
         {STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-3 py-1 ${i === step ? "bg-accent text-on-accent" : i < step ? "bg-pos/15 text-pos" : "bg-raised text-muted"}`}>
+          <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-3 py-1 ${i === step ? "bg-umber text-white" : i < step ? "bg-pos/15 text-pos" : "bg-raised text-muted"}`}>
             {i + 1}. {s}
           </li>
         ))}
@@ -131,19 +132,17 @@ function Wizard() {
 
       {step === 0 ? (
         <div className="space-y-4">
-          <section className="card space-y-2 p-4">
-            <h2 className="text-sm font-semibold">Upload a holdings file</h2>
+          <Panel id="onboarding-upload-a-holdings-file" title="Upload a holdings file" bodyClassName="space-y-2 p-4">
             <Dropzone onPreview={review} />
-          </section>
-          <section className="card space-y-2 p-4">
-            <h2 className="text-sm font-semibold">Or enter holdings by hand</h2>
+          </Panel>
+          <Panel id="onboarding-or-enter-holdings-by-hand" title="Or enter holdings by hand" bodyClassName="space-y-2 p-4">
             <Manual onAdd={(r) => (setRows((prev) => [...prev, r]), setToken(null))} />
             {rows.length ? (
-              <button onClick={() => setStep(1)} className="rounded bg-accent px-3 py-1 text-sm text-on-accent">
+              <button onClick={() => setStep(1)} className="rounded bg-umber px-3 py-1 text-sm text-white">
                 Review {rows.length} holding{rows.length > 1 ? "s" : ""}
               </button>
             ) : null}
-          </section>
+          </Panel>
           <section className="card flex items-center justify-between p-4 text-sm">
             <span>Just exploring? Load a sample of 12 NIFTY 50 holdings.</span>
             <button onClick={async () => done(await post<PortfolioOut>("/portfolio/sample"))} className="rounded border border-line px-3 py-1 hover:bg-raised">
@@ -215,7 +214,7 @@ function Wizard() {
             <button onClick={() => setStep(0)} className="rounded border border-line px-3 py-1 text-sm hover:bg-raised">
               Back
             </button>
-            <button onClick={() => void confirm()} disabled={!keep.length} className="rounded bg-accent px-3 py-1 text-sm text-on-accent disabled:opacity-50">
+            <button onClick={() => void confirm()} disabled={!keep.length} className="rounded bg-umber px-3 py-1 text-sm text-white disabled:opacity-50">
               Import {keep.length} holding{keep.length === 1 ? "" : "s"}
             </button>
           </div>
@@ -223,8 +222,7 @@ function Wizard() {
       ) : null}
 
       {step === 2 ? (
-        <section className="card space-y-3 p-4 text-sm">
-          <h2 className="font-semibold">Which alerts do you want?</h2>
+        <Panel id="onboarding-which-alerts-do-you-want" title="Which alerts do you want?" bodyClassName="space-y-3 p-4 text-sm">
           <p className="text-muted">At most two alerts an hour; extra updates are bundled into the next one. You can change this in Alerts later.</p>
           {(rules.data ?? []).map((r: RuleOut) => (
             <label key={r.kind} className="flex items-center gap-2">
@@ -236,10 +234,10 @@ function Wizard() {
               {RULE_TEXT[r.kind] ?? r.kind}
             </label>
           ))}
-          <button onClick={() => router.push("/portfolio")} className="rounded bg-accent px-3 py-1 text-on-accent">
+          <button onClick={() => router.push("/portfolio")} className="rounded bg-umber px-3 py-1 text-white">
             Go to my portfolio
           </button>
-        </section>
+        </Panel>
       ) : null}
       <p className="text-xs text-muted">Holdings are private to your account and can be exported or deleted from Settings.</p>
     </div>

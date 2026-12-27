@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Panel } from "@/components/Panel";
 import Link from "next/link";
 import { AdminNav } from "@/components/AdminNav";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -38,22 +39,20 @@ function Health() {
         ))}
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="card p-4">
-          <h2 className="mb-2 text-sm font-semibold">Feed to visible, last 24h ({lat.n} real stories)</h2>
+        <Panel id="admin-feed-to-visible-last-24h-real-stories" title={`Feed to visible, last 24h (${lat.n} real stories)`} bodyClassName="p-4">
           <ul className="space-y-1 text-xs">
             {buckets.map((b) => (
               <li key={String(b.le)} className="flex items-center gap-2">
                 <span className="num w-16">{b.le === null ? "> 1800s" : `≤ ${b.le}s`}</span>
                 <div className="h-3 flex-1 rounded bg-raised" aria-hidden>
-                  <div className="h-3 rounded bg-accent" style={{ width: `${(b.n / maxN) * 100}%` }} />
+                  <div className="h-3 rounded bg-umber" style={{ width: `${(b.n / maxN) * 100}%` }} />
                 </div>
                 <span className="num w-8 text-right">{b.n}</span>
               </li>
             ))}
           </ul>
-        </section>
-        <section className="card p-4 text-sm">
-          <h2 className="mb-2 font-semibold">Last hour by stage</h2>
+        </Panel>
+        <Panel id="admin-last-hour-by-stage" title="Last hour by stage" bodyClassName="p-4 text-sm">
           <table className="num w-full text-xs">
             <thead className="text-muted">
               <tr>
@@ -75,10 +74,9 @@ function Health() {
           <p className="mt-2 text-xs text-muted">
             Statuses: {Object.entries(data.statuses).map(([k, v]) => `${k} ${v}`).join(" · ")}
           </p>
-        </section>
+        </Panel>
       </div>
-      <section className="card overflow-x-auto p-4">
-        <h2 className="mb-2 text-sm font-semibold">Sources</h2>
+      <Panel id="admin-sources" title="Sources" bodyClassName="overflow-x-auto p-4">
         <table className="w-full text-sm">
           <thead className="text-xs text-muted">
             <tr className="text-left">
@@ -118,9 +116,8 @@ function Health() {
             ))}
           </tbody>
         </table>
-      </section>
-      <section className="card p-4 text-sm">
-        <h2 className="mb-2 font-semibold">Recent errors</h2>
+      </Panel>
+      <Panel id="admin-recent-errors" title="Recent errors" bodyClassName="p-4 text-sm">
         {data.recent_errors.length ? (
           <ul className="space-y-1 text-xs">
             {data.recent_errors.map((e, i) => (
@@ -135,7 +132,7 @@ function Health() {
         ) : (
           <p className="text-xs text-muted">No errors.</p>
         )}
-      </section>
+      </Panel>
     </div>
   );
 }
@@ -144,7 +141,7 @@ export default function AdminPage() {
   return (
     <RequireAuth operator>
       <div className="space-y-4">
-        <h1 className="text-xl font-semibold">Operator console</h1>
+        <h1 className="text-2xl">Operator console</h1>
         <AdminNav current="/admin" />
         <Health />
       </div>

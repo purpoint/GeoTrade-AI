@@ -65,7 +65,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               aria-selected={i === cursor}
               onMouseEnter={() => setCursor(i)}
               onClick={() => go(item)}
-              className={`flex cursor-pointer justify-between px-4 py-2 text-sm ${i === cursor ? "bg-accent/10" : ""}`}
+              className={`flex cursor-pointer justify-between px-4 py-2 text-sm ${i === cursor ? "bg-umber/25" : ""}`}
             >
               <span>{item.label}</span>
               <span className="text-xs text-muted">{item.hint}</span>

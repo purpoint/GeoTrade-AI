@@ -44,14 +44,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 bg-bg/95 backdrop-blur">
-          <div className="flex h-14 items-center gap-3 border-b border-line px-4">
+          <div className="flex h-14 items-center gap-3 border-b border-line bg-surface px-4 lg:px-6">
             <button
               onClick={() => setPalette(true)}
-              className="flex min-w-0 flex-1 items-center justify-between rounded-md border border-line bg-surface px-3 py-1.5 text-left text-sm text-muted sm:max-w-sm"
+              className="flex min-w-0 flex-1 items-center justify-between border border-line bg-surface px-3 py-1.5 text-left text-sm text-muted hover:text-fg sm:max-w-sm"
               aria-label="Search (shortcut /)"
             >
               <span className="truncate">Search stocks…</span>
-              <kbd className="num rounded border border-line px-1 text-xs">/</kbd>
+              <kbd className="num border border-line px-1 text-xs">/</kbd>
             </button>
             <div className="ml-auto flex items-center gap-2">
               <FreshnessPill status={status} lastArticleAt={overview?.freshness.last_article_at} />
@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             You are offline. Showing the last data loaded; it will refresh when the connection returns.
           </p>
         ) : null}
-        <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-4">
+        <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-5 lg:px-6">
           {children}
         </main>
         <Footer />

@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminNav } from "@/components/AdminNav";
+import { Panel } from "@/components/Panel";
 import { RequireAuth } from "@/components/RequireAuth";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/states";
 import { api, post, type Digest, type DigestRun } from "@/lib/api/client";
@@ -25,14 +26,14 @@ function Runs() {
     }
   };
   return (
-    <section className="space-y-3">
+    <Panel id="admin-digest-runs" title="Runs" bodyClassName="space-y-3 p-4">
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => void act(async () => {
             const r = await post<{ to: string; provider: string; subject_user: string }>("/admin/digest/test-send", {});
             return `Sent ${r.subject_user}'s digest to ${r.to} via ${r.provider}`;
           })}
-          className="rounded bg-accent px-3 py-1 text-sm text-on-accent"
+          className="rounded bg-umber px-3 py-1 text-sm text-white"
         >
           Send today&apos;s demo digest to me
         </button>
@@ -77,7 +78,7 @@ function Runs() {
           </tbody>
         </table>
       ) : null}
-    </section>
+    </Panel>
   );
 }
 
@@ -86,11 +87,10 @@ function DemoPreview() {
   if (error) return <ErrorState error={error} />;
   if (isLoading || !data) return <SkeletonList rows={2} />;
   return data.html ? (
-    <section className="space-y-2">
-      <h2 className="text-sm font-semibold">Demo investor&apos;s digest right now</h2>
+    <Panel id="admin-digest-preview" title="Demo investor's digest right now" bodyClassName="space-y-2 p-4">
       <p className="text-xs text-muted">{data.subject}</p>
-      <iframe title="Demo digest" srcDoc={data.html} sandbox="" className="h-[60rem] w-full rounded border border-line bg-white" />
-    </section>
+      <iframe title="Demo digest" srcDoc={data.html} sandbox="" className="h-[60rem] w-full border border-line bg-white" />
+    </Panel>
   ) : (
     <EmptyState title="The demo account has no NIFTY 50 holdings" />
   );
@@ -100,7 +100,7 @@ export default function AdminDigestPage() {
   return (
     <RequireAuth operator>
       <div className="space-y-4">
-        <h1 className="text-xl font-semibold">Operator: Daily Pulse</h1>
+        <h1 className="text-2xl">Operator: Daily Pulse</h1>
         <AdminNav current="/admin/digest" />
         <Runs />
         <DemoPreview />

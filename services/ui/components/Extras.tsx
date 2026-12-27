@@ -19,7 +19,7 @@ export function SpikeBadge({ spike }: { spike: Spike | null | undefined }) {
   if (!spike) return null;
   return (
     <span
-      className="inline-flex items-center gap-1 rounded bg-accent/10 px-1.5 py-0.5 text-xs text-accent"
+      className="inline-flex items-center gap-1 rounded bg-umber/25 px-1.5 py-0.5 text-xs text-accent"
       title={`${spike.n_stories} stories in 24h against a usual ${spike.baseline_mean.toFixed(1)} a day (z = ${spike.z_score.toFixed(1)})`}
     >
       <span aria-hidden>▲</span> news spike

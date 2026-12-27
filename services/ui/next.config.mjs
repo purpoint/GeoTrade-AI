@@ -16,11 +16,8 @@ const nextConfig = {
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ];
-    return [
-      { source: "/:path*", headers: security },
-      // hashed build output never changes; pages and API responses keep their own cache rules
-      { source: "/_next/static/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
-    ];
+    // Next.js already serves hashed /_next/static assets as immutable in production
+    return [{ source: "/:path*", headers: security }];
   },
 };
 

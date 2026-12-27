@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Panel } from "@/components/Panel";
 import { useState } from "react";
 import { ErrorState, SkeletonList } from "@/components/states";
 import { api, ApiError, type BacktestReport, type Coverage, type EvalReport } from "@/lib/api/client";
@@ -71,7 +72,7 @@ export default function EvaluationPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">How well does it work?</h1>
+      <h1 className="text-2xl">How well does it work?</h1>
       <div className="card border-warn/40 bg-warn/5 p-3 text-sm">
         <p className="font-medium">Read these numbers with care</p>
         <ul className="ml-4 list-disc text-muted">
@@ -108,7 +109,7 @@ export default function EvaluationPage() {
             <section className="card space-y-3 p-4">
               <div className="flex gap-1">
                 {models.map((k) => (
-                  <button key={k} onClick={() => setModel(k)} aria-pressed={k === current} className={`rounded px-2 py-1 text-xs ${k === current ? "bg-accent text-on-accent" : "border border-line"}`}>
+                  <button key={k} onClick={() => setModel(k)} aria-pressed={k === current} className={`rounded px-2 py-1 text-xs ${k === current ? "bg-umber text-white" : "border border-line"}`}>
                     {k}
                   </button>
                 ))}
@@ -141,8 +142,7 @@ export default function EvaluationPage() {
             </section>
           ) : null}
           {r.external?.models ? (
-            <section className="card space-y-2 p-4 text-sm">
-              <h2 className="font-semibold">Independent check: {r.external.dataset}</h2>
+            <Panel id="evaluation-independent-check" title={`Independent check: ${r.external.dataset}`} bodyClassName="space-y-2 p-4 text-sm">
               <p className="text-xs text-muted">
                 {r.external.n} Economic Times headlines labelled by three MBA annotators with expert curation, not by this project. Cohen&apos;s κ measures agreement with
                 those human labels beyond chance (0 = chance, 1 = perfect).
@@ -167,10 +167,9 @@ export default function EvaluationPage() {
                   ))}
                 </tbody>
               </table>
-            </section>
+            </Panel>
           ) : null}
-          <section className="card p-4 text-sm">
-            <h2 className="mb-2 font-semibold">Where the {current} model gets it wrong (sample)</h2>
+          <Panel id="evaluation-where-the-model-gets-it-wrong-sample" title={`Where the ${current} model gets it wrong (sample)`} bodyClassName="p-4 text-sm">
             <ul className="space-y-1">
               {((r.errors?.[current] ?? []) as { id: string; headline: string; gold: string; pred: string }[]).slice(0, 10).map((e) => (
                 <li key={e.id} className="text-xs">
@@ -178,11 +177,10 @@ export default function EvaluationPage() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Panel>
         </>
       )}
-      <section className="card space-y-2 p-4 text-sm">
-        <h2 className="font-semibold">Backtest: news signal vs next-session return</h2>
+      <Panel id="evaluation-backtest-news-signal-vs-next-session-ret" title="Backtest: news signal vs next-session return" bodyClassName="space-y-2 p-4 text-sm">
         {!bt ? (
           <p className="text-muted">No backtest yet.</p>
         ) : bt.status !== "ok" ? (
@@ -209,7 +207,7 @@ export default function EvaluationPage() {
             <p className="text-xs text-muted">{bt.note}</p>
           </>
         )}
-      </section>
+      </Panel>
       {coverage.data ? (
         <p className="text-xs text-muted">
           Real-news coverage, last 24h: {coverage.data.stocks_with_news_24h} stocks, {coverage.data.sectors_with_news_24h} sectors. Sample (simulated) stories are excluded from all statistics.

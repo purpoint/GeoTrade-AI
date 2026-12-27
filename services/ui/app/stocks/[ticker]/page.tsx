@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use, useState } from "react";
 import { EventChip } from "@/components/EventChip";
+import { Panel, Tabs } from "@/components/Panel";
 import { SpikeBadge } from "@/components/Extras";
 import { NewsFeed } from "@/components/NewsFeed";
 import { PriceSentimentChart } from "@/components/PriceSentimentChart";
@@ -28,55 +29,64 @@ export default function StockPage({ params }: { params: Promise<{ ticker: string
 
   if (stock.error) return <ErrorState error={stock.error} onRetry={() => stock.refetch()} />;
   const s = stock.data;
+  const up = (s?.price?.change_pct ?? 0) >= 0;
   return (
     <div className="space-y-4">
       <nav className="text-xs text-muted">
-        <Link href="/stocks" className="hover:underline">
+        <Link href="/stocks" className="hover:text-fg">
           Stocks
         </Link>{" "}
         / {ticker}
       </nav>
       {s ? (
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold">
-              {s.name} <span className="num text-base text-muted">{s.ticker}</span>
+        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+          <div className="space-y-1">
+            <h1 className="text-3xl">
+              {s.name} <span className="font-sans text-base text-muted">{s.ticker}</span>
             </h1>
-            <p className="text-sm text-muted">
-              <Link href={`/sectors/${s.sector_id}`} className="hover:underline">
+            <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+              <Link href={`/sectors/${s.sector_id}`} className="hover:text-fg">
                 {s.sector_name}
               </Link>
-              {s.group_name ? ` · ${s.group_name} group` : ""}
+              {s.group_name ? <span>· {s.group_name} group</span> : null}
+              <SpikeBadge spike={s.coverage_spike} />
             </p>
-            <SpikeBadge spike={s.coverage_spike} />
           </div>
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <p className="num text-lg font-semibold">₹{fmtPrice(s.price?.last)}</p>
-              <p className={`num text-xs ${(s.price?.change_pct ?? 0) >= 0 ? "text-pos" : "text-neg"}`}>{fmtPct(s.price?.change_pct)}</p>
+          <div className="flex flex-wrap items-stretch gap-3">
+            <div className={`px-4 py-2 text-right ${up ? "box-pos" : "box-neg"}`}>
+              <p className="text-[11px] uppercase tracking-wider text-muted">Price</p>
+              <p className="num text-xl font-semibold">₹{fmtPrice(s.price?.last)}</p>
+              <p className={`num text-xs font-medium ${up ? "text-pos" : "text-neg"}`}>{fmtPct(s.price?.change_pct)} today</p>
             </div>
-            <div className="text-right">
-              <SentimentBadge index={s.sentiment.index} size="md" />
+            <div className="card px-4 py-2 text-right">
+              <p className="text-[11px] uppercase tracking-wider text-muted">News sentiment</p>
+              <div className="mt-1">
+                <SentimentBadge index={s.sentiment.index} size="md" />
+              </div>
               <p className="num mt-1 text-xs text-muted">
                 Δ24h {fmtIndex(s.sentiment.delta_24h)} · {s.sentiment.articles_24h} stories
               </p>
             </div>
-            <Sparkline values={(spark.data ?? []).map((p) => p.index)} />
-            <WatchButton ticker={s.ticker} />
+            <div className="card flex flex-col justify-between px-4 py-2">
+              <p className="text-[11px] uppercase tracking-wider text-muted">Sentiment, 3 days</p>
+              <Sparkline values={(spark.data ?? []).map((p) => p.index)} width={110} height={30} />
+            </div>
+            <div className="flex items-center">
+              <WatchButton ticker={s.ticker} />
+            </div>
           </div>
         </header>
       ) : (
-        <Skeleton className="h-12 w-72" />
+        <Skeleton className="h-16 w-96" />
       )}
       {s?.price?.is_stale ? <StaleNote>Price last updated {fmtIst(s.price.as_of)}; the feed may be delayed.</StaleNote> : null}
-      <section className="card p-3">
-        <div className="mb-2 flex gap-1" role="group" aria-label="Range">
-          {(Object.keys(RANGES) as Range[]).map((r) => (
-            <button key={r} onClick={() => setRange(r)} aria-pressed={range === r} className={`rounded px-2 py-1 text-xs ${range === r ? "bg-accent text-on-accent" : "border border-line hover:bg-raised"}`}>
-              {r}
-            </button>
-          ))}
-        </div>
+      <Panel
+        id="stock-chart"
+        title="Price and news sentiment"
+        help="Daily candles with the news sentiment index below; arrows mark significant events."
+        actions={<Tabs label="Range" value={range} options={Object.keys(RANGES) as Range[]} onChange={setRange} size="sm" />}
+        bodyClassName="p-3"
+      >
         {prices.data && series.data && events.data ? (
           prices.data.length ? (
             <PriceSentimentChart candles={prices.data} sentiment={series.data} events={events.data} />
@@ -84,26 +94,24 @@ export default function StockPage({ params }: { params: Promise<{ ticker: string
             <p className="p-6 text-center text-sm text-muted">No price data yet. Run the worker or `backend prices`.</p>
           )
         ) : (
-          <Skeleton className="h-[420px] w-full" />
+          <Skeleton className="h-[55vh] min-h-[320px] w-full" />
         )}
-      </section>
+      </Panel>
       <div className="grid gap-4 lg:grid-cols-3">
-        <section className="lg:col-span-2">
-          <h2 className="mb-2 text-sm font-semibold">News</h2>
+        <Panel id="stock-news" title="News" className="lg:col-span-2" bodyClassName="p-3">
           <NewsFeed filters={{ ticker }} />
-        </section>
-        <aside className="space-y-4">
-          <section className="card p-3">
-            <h2 className="mb-2 text-sm font-semibold">Events ({range})</h2>
+        </Panel>
+        <div className="space-y-4">
+          <Panel id="stock-events" title={`Events (${range})`} help="Stories with a significant event type and severity.">
             {events.data ? (
               events.data.length ? (
-                <ul className="space-y-2 text-sm">
+                <ul className="space-y-3 text-sm">
                   {[...events.data].reverse().map((e) => (
                     <li key={e.article_id}>
-                      <Link href={`/news/${e.article_id}`} className="hover:underline">
+                      <Link href={`/news/${e.article_id}`} className="hover:text-accent">
                         {e.title}
                       </Link>
-                      <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+                      <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
                         <EventChip type={e.event_type} severity={e.severity} /> {fmtIst(e.published_at)}
                       </span>
                     </li>
@@ -115,14 +123,13 @@ export default function StockPage({ params }: { params: Promise<{ ticker: string
             ) : (
               <SkeletonList rows={3} />
             )}
-          </section>
+          </Panel>
           {s ? (
-            <section className="card p-3 text-xs text-muted">
-              <h2 className="mb-1 text-sm font-semibold text-fg">Matched as</h2>
-              {s.aliases.join(" · ")}
-            </section>
+            <Panel id="stock-aliases" title="Matched as" help="Names and aliases the entity linker matches to this stock.">
+              <p className="text-xs leading-relaxed text-muted">{s.aliases.join(" · ")}</p>
+            </Panel>
           ) : null}
-        </aside>
+        </div>
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ export function TickerChip({ ticker, primary = true }: { ticker: string; primary
     <span className="group relative inline-block">
       <Link
         href={`/stocks/${encodeURIComponent(ticker)}`}
-        className={`num rounded px-1.5 py-0.5 text-xs hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${primary ? "bg-accent/10 text-accent" : "bg-raised text-muted"}`}
+        className={`num rounded px-1.5 py-0.5 text-xs hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${primary ? "bg-umber/25 text-accent" : "bg-raised text-muted"}`}
       >
         {ticker}
       </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Panel } from "@/components/Panel";
 import { useMemo, useState } from "react";
 import { Donut } from "@/components/Donut";
 import { Gauge } from "@/components/Gauge";
@@ -21,8 +22,8 @@ type Key = "value" | "weight" | "pnl_pct" | "day_change_pct" | "sentiment" | "at
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "pos" | "neg" }) {
   return (
-    <div className="card p-3">
-      <p className="text-xs text-muted">{label}</p>
+    <div className={`p-3 ${tone === "pos" ? "box-pos" : tone === "neg" ? "box-neg" : "card"}`}>
+      <p className="text-[11px] uppercase tracking-wider text-muted">{label}</p>
       <p className={`num text-lg font-semibold ${tone === "pos" ? "text-pos" : tone === "neg" ? "text-neg" : ""}`}>{value}</p>
     </div>
   );
@@ -45,9 +46,9 @@ function Dashboard() {
   if (!data.holdings.length)
     return (
       <div className="space-y-3">
-        <h1 className="text-xl font-semibold">Portfolio</h1>
+        <h1 className="text-2xl">Portfolio</h1>
         <EmptyState title="No holdings yet" hint="Upload a Zerodha or Groww file, add holdings by hand, or load the sample." />
-        <Link href="/onboarding" className="inline-block rounded bg-accent px-3 py-1.5 text-sm text-on-accent">
+        <Link href="/onboarding" className="inline-block rounded bg-umber px-3 py-1.5 text-sm text-white">
           Add holdings
         </Link>
       </div>
@@ -69,9 +70,9 @@ function Dashboard() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-xl font-semibold">Portfolio</h1>
+        <h1 className="text-2xl">Portfolio</h1>
         <div className="flex gap-2 text-sm">
-          <Link href="/attention" className="rounded bg-accent px-3 py-1 text-on-accent">
+          <Link href="/attention" className="rounded bg-umber px-3 py-1 text-white">
             Needs attention
           </Link>
           <Link href="/onboarding" className="rounded border border-line px-3 py-1 hover:bg-raised">
@@ -87,16 +88,14 @@ function Dashboard() {
         <Stat label="Holdings" value={`${s.holdings_count}${s.unmatched_count ? ` (${s.unmatched_count} outside NIFTY 50)` : ""}`} />
       </div>
       <div className="grid gap-4 md:grid-cols-3">
-        <section className="card flex flex-col items-center p-4">
+        <Panel id="portfolio-sentiment" title="Portfolio sentiment" bodyClassName="flex flex-col items-center p-4">
           <Gauge value={s.sentiment} label="Portfolio news sentiment" />
           <p className="num mt-2 text-xs text-muted">24h change {fmtIndex(s.delta_24h)}</p>
-        </section>
-        <section className="card p-4">
-          <h2 className="mb-2 text-sm font-semibold">Sectors</h2>
+        </Panel>
+        <Panel id="portfolio-sectors" title="Sectors" bodyClassName="p-4">
           <Donut slices={data.sectors.map((x) => ({ name: x.name, weight: x.weight }))} label="Portfolio weight by sector" />
-        </section>
-        <section className="card space-y-2 p-4 text-sm">
-          <h2 className="text-sm font-semibold">Concentration</h2>
+        </Panel>
+        <Panel id="portfolio-concentration" title="Concentration" bodyClassName="space-y-2 p-4 text-sm">
           {topStock ? (
             <p>
               Largest holding <strong>{topStock.ticker ?? topStock.symbol}</strong>: <span className={`num ${topStock.weight > 0.25 ? "text-warn" : ""}`}>{(topStock.weight * 100).toFixed(1)}%</span> (guide 25%)
@@ -108,11 +107,10 @@ function Dashboard() {
             </p>
           ) : null}
           <p className="text-xs text-muted">{data.disclaimer}</p>
-        </section>
+        </Panel>
       </div>
       {flagged.length ? (
-        <section className="card p-4">
-          <h2 className="mb-2 text-sm font-semibold">Flagged holdings ({flagged.length})</h2>
+        <Panel id="portfolio-flagged-holdings" title={`Flagged holdings (${flagged.length})`} bodyClassName="p-4">
           <ul className="space-y-2 text-sm">
             {flagged.map((h) => (
               <li key={h.id}>
@@ -127,12 +125,12 @@ function Dashboard() {
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       ) : null}
-      <section className="card overflow-x-auto">
+      <Panel id="portfolio-holdings" title={`Holdings (${s.holdings_count})`} bodyClassName="overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">Holdings</caption>
-          <thead className="text-xs text-muted">
+          <thead className="text-[11px] uppercase tracking-wider text-muted">
             <tr className="border-b border-line">
               <th className="p-2 text-left">Holding</th>
               <th className="p-2 text-right">Qty · avg</th>
@@ -178,7 +176,7 @@ function Dashboard() {
                     {a !== undefined ? (
                       <div className="flex items-center gap-2" title={`Attention ${a.toFixed(0)} of 100`}>
                         <div className="h-1.5 w-16 rounded bg-raised" aria-hidden>
-                          <div className="h-1.5 rounded bg-accent" style={{ width: `${Math.min(a, 100)}%` }} />
+                          <div className="h-1.5 rounded bg-umber" style={{ width: `${Math.min(a, 100)}%` }} />
                         </div>
                         <span className="num text-xs">{a.toFixed(0)}</span>
                       </div>
@@ -191,9 +189,8 @@ function Dashboard() {
             })}
           </tbody>
         </table>
-      </section>
-      <section className="card p-4">
-        <h2 className="mb-1 text-sm font-semibold">What drives your portfolio sentiment</h2>
+      </Panel>
+      <Panel id="portfolio-what-drives-your-portfolio-sentiment" title="What drives your portfolio sentiment" bodyClassName="p-4">
         <p className="mb-3 text-xs text-muted">Each holding&apos;s weight × its news sentiment.</p>
         <ul className="space-y-1.5">
           {data.contributors.slice(0, 10).map((c) => (
@@ -210,7 +207,7 @@ function Dashboard() {
             </li>
           ))}
         </ul>
-      </section>
+      </Panel>
     </div>
   );
 }

@@ -5,11 +5,11 @@ import { useCallback, useEffect, useState } from "react";
 type Theme = "light" | "dark";
 
 function readTheme(): Theme {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
   useEffect(() => setTheme(readTheme()), []);
   const toggle = useCallback(() => {
     const next: Theme = readTheme() === "dark" ? "light" : "dark";
@@ -28,7 +28,7 @@ export function ThemeToggle({ theme, toggle }: { theme: Theme; toggle: () => voi
   return (
     <button
       onClick={toggle}
-      className="rounded-md border border-line px-2 py-1 text-xs text-muted hover:bg-raised"
+      className="border border-line px-2 py-1 text-xs text-muted hover:text-fg"
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme (shortcut t)`}
       title="Theme (t)"
     >
@@ -37,5 +37,5 @@ export function ThemeToggle({ theme, toggle }: { theme: Theme; toggle: () => voi
   );
 }
 
-/** Runs before paint so the saved or system theme applies without a flash. */
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}`;
+/** Runs before paint so a saved light preference applies without a flash; charcoal dark is the default. */
+export const THEME_SCRIPT = `try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){}`;
